@@ -91,6 +91,68 @@ def vmaf(ref: str | Path, dist: str | Path, ref_info: MediaInfo | None = None) -
     return float(m[-1])
 
 
+def _summarize(values: list[float]) -> dict:
+    arr = np.array(values, dtype=np.float64)
+    finite = arr[np.isfinite(arr)]
+    if not len(arr):
+        raise RuntimeError("no per-frame values were produced")
+    def r(x): return round(float(x), 6)
+    if len(finite) == 0:  # every frame identical (PSNR = inf)
+        return {"mean": float("inf"), "min": float("inf"), "p05": float("inf"),
+                "max": float("inf"), "frames": len(arr)}
+    return {"mean": r(finite.mean()) if len(finite) == len(arr) else float("inf"),
+            "min": r(finite.min()), "p05": r(np.percentile(finite, 5)), "max": r(arr.max()),
+            "frames": len(arr)}
+
+
+def frame_stats(ref: str | Path, dist: str | Path, metric: str,
+                ref_info: MediaInfo | None = None, threads: int | None = None) -> dict:
+    """Per-frame SSIM or PSNR, summarised as mean / min / 5th percentile / max.
+
+    The mean is the arithmetic mean of per-frame values (for PSNR this differs
+    slightly from FFmpeg's MSE-pooled "average" figure).
+    """
+    import tempfile
+    from .filters import escape_filter_value
+    if metric not in ("ssim", "psnr"):
+        raise ValueError("frame_stats supports 'ssim' and 'psnr'")
+    ri = ref_info or probe(ref)
+    with tempfile.TemporaryDirectory(prefix="videngine-stats-") as td:
+        log = Path(td) / f"{metric}.log"
+        _lavfi_compare(str(ref), str(dist), ri.primary_video.width, ri.primary_video.height,
+                       metric, f"=stats_file={escape_filter_value(str(log))}", threads)
+        key = "All:" if metric == "ssim" else "psnr_avg:"
+        values = []
+        for line in log.read_text().splitlines():
+            for tok in line.split():
+                if tok.startswith(key):
+                    v = tok[len(key):]
+                    values.append(float("inf") if v == "inf" else float(v))
+    return _summarize(values)
+
+
+def measure(ref: str | Path, dist: str | Path, metrics=("ssim", "psnr", "vmaf"),
+            threads: int | None = None) -> dict:
+    """Like :func:`compare` but with per-frame statistics for SSIM and PSNR."""
+    ri, di = probe(ref), probe(dist)
+    aligned, reason = check_alignment(ri, di)
+    result: dict = {"aligned": aligned, "alignment_reason": reason, "metrics": {}}
+    if not aligned:
+        result["note"] = "Metrics skipped: inputs are not aligned."
+        return result
+    for name in metrics:
+        try:
+            if name in ("ssim", "psnr"):
+                result["metrics"][name] = frame_stats(ref, dist, name, ri, threads)
+            elif name == "vmaf":
+                result["metrics"][name] = {"mean": vmaf(ref, dist, ri)}
+            else:
+                raise ValueError(f"unknown metric {name!r}")
+        except Exception as e:  # reported, never hidden
+            result["metrics"][name] = {"mean": None, "error": str(e)}
+    return result
+
+
 def compare(ref: str | Path, dist: str | Path, metrics=("ssim", "psnr", "vmaf")) -> dict:
     """Compute quality metrics if the two files are temporally/spatially aligned."""
     ri, di = probe(ref), probe(dist)
