@@ -1,0 +1,4 @@
+{
+  "edit": {"temporal": {"speed": 0.5, "frame_rate": 60, "interpolation": true}},
+  "export": {"container": "mkv", "video_codec": "h265", "crf": 20, "audio_codec": "opus"}
+}

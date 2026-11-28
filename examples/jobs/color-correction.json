@@ -1,0 +1,8 @@
+{
+  "edit": {
+    "color": {"exposure": 0.3, "contrast": 1.08, "saturation": 1.1, "temperature": 5600,
+              "shadows": 0.15, "highlights": -0.2},
+    "texture": {"denoise": 2, "sharpen": 0.4}
+  },
+  "export": {"crf": 19}
+}

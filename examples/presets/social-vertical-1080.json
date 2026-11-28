@@ -1,0 +1,6 @@
+{
+  "description": "Vertical 9:16 MP4 / H.264 CRF 21 at 1080x1920 (letterboxed, no crop)",
+  "edit": {"geometry": {"aspect_ratio": "9:16", "aspect_mode": "pad"}},
+  "export": {"container": "mp4", "video_codec": "h264", "crf": 21, "resolution": "1080x1920",
+             "audio_codec": "aac", "audio_bitrate_kbps": 160}
+}

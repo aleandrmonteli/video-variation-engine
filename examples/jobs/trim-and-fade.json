@@ -1,0 +1,7 @@
+{
+  "edit": {
+    "temporal": {"trim_start": 1.0, "trim_end": 0.5, "fade_in": 0.5, "fade_out": 0.5},
+    "audio": {"fade_in": 0.5, "fade_out": 0.5},
+    "metadata": {"set": {"title": "Trimmed edit"}}
+  }
+}

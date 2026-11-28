@@ -1,0 +1,3 @@
+{
+  "export": {"hdr_policy": "tonemap_sdr", "container": "mp4", "video_codec": "h264", "crf": 19}
+}

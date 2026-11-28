@@ -1,0 +1,6 @@
+{
+  "description": "H.264 with EBU R128 loudness normalisation to -16 LUFS and gentle compression",
+  "edit": {"audio": {"normalize": true, "normalize_target_lufs": -16, "compress": true,
+                     "compress_threshold_db": -20, "compress_ratio": 2.5}},
+  "export": {"container": "mp4", "video_codec": "h264", "crf": 21, "audio_codec": "aac"}
+}

@@ -1,0 +1,16 @@
+{
+  "sources": ["media/sample.mp4"],
+  "output_dir": "output",
+  "max_workers": 2,
+  "threads_per_job": 2,
+  "compute_quality": true,
+  "preset_dirs": ["presets"],
+  "jobs": [
+    {"name": "web", "preset": "web-h264"},
+    {"name": "web720", "preset": "web-h264-720p"},
+    {"name": "vp9", "preset": "webm-vp9"},
+    {"name": "graded", "preset": "web-h264",
+     "edit": {"color": {"contrast": 1.08, "saturation": 1.1}}},
+    {"name": "vertical", "preset": "social-vertical-1080"}
+  ]
+}
